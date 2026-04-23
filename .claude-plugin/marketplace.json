@@ -1,0 +1,22 @@
+{
+  "name": "lcs",
+  "owner": {
+    "name": "Evan Ratner",
+    "email": "evan.ratner@gmail.com"
+  },
+  "metadata": {
+    "description": "Levin Capital Strategies research desk Claude Code skills",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "lcs-skills",
+      "source": "./",
+      "description": "Earnings recap portal, Opus morning note generator, Ratlinks magazine composer.",
+      "version": "1.0.0",
+      "category": "research",
+      "tags": ["lcs", "equity-research", "earnings", "morning-note"],
+      "author": { "name": "Evan Ratner" }
+    }
+  ]
+}
