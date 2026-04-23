@@ -47,24 +47,32 @@ is missing, stop and tell the user — this skill is only for that Worker.
 
 ## Workflow
 
-### 1. Fetch the primary sources
+### 1 & 2. Fetch and extract all source documents (preferred)
+
+Use the bundled helper script — it downloads, verifies, and extracts in
+one step:
 
 ```bash
-# IR update / press release PDF
-curl -sSL -A "Mozilla/5.0 (LevinCapitalResearch research@levincap.com)" \
-  "<IR_PDF_URL>" -o /tmp/{ticker}-update.pdf --max-time 30
-
-# 10-Q / 10-K HTML (SEC accepts Mozilla UA with a research contact)
-curl -sSL -A "Mozilla/5.0 (LevinCapitalResearch research@levincap.com)" \
-  "<SEC_URL>" -o /tmp/{ticker}-10q.html --max-time 30
+python3 ~/.claude/skills/earnings-recap-portal/scripts/extract_sources.py \
+  --ticker {ticker} \
+  --ir-url  "<IR_PDF_URL>" \
+  --sec-url "<SEC_URL>" \
+  --transcript "<TRANSCRIPT_PATH>"   # omit if not yet available
 ```
 
-Verify with `file /tmp/{ticker}-update.pdf` — should report a real PDF.
-If you get a 403, SEC wants a contact email in the UA — include one.
+Outputs: `/tmp/{ticker}-update.txt`, `/tmp/{ticker}-10q.txt`,
+`/tmp/{ticker}-transcript.txt`.
 
-### 2. Extract text from the PDFs
+**Manual fallback (if the script is unavailable):**
 
 ```bash
+# Download
+curl -sSL -A "Mozilla/5.0 (LevinCapitalResearch research@levincap.com)" \
+  "<IR_PDF_URL>" -o /tmp/{ticker}-update.pdf --max-time 30
+curl -sSL -A "Mozilla/5.0 (LevinCapitalResearch research@levincap.com)" \
+  "<SEC_URL>" -o /tmp/{ticker}-10q.html --max-time 30
+
+# Extract IR PDF
 python3 -c "
 from pypdf import PdfReader
 r = PdfReader('/tmp/{ticker}-update.pdf')
@@ -75,7 +83,7 @@ with open('/tmp/{ticker}-update.txt','w') as f:
 print(f'{len(r.pages)} pages extracted')
 "
 
-# Transcript (if provided)
+# Extract transcript (if provided)
 python3 -c "
 from pypdf import PdfReader
 r = PdfReader('<TRANSCRIPT_PATH>')
@@ -86,6 +94,9 @@ with open('/tmp/{ticker}-transcript.txt','w') as f:
 print(f'{len(r.pages)} pages extracted')
 "
 ```
+
+Verify with `file /tmp/{ticker}-update.pdf` — should report a real PDF.
+If you get a 403, SEC wants a contact email in the UA — include one.
 
 Bloomberg transcript text is letter-spaced — each page opens with a
 participant roster and the body text has spaces between characters. It
@@ -111,16 +122,30 @@ Capture, at minimum:
 
 ### 4. Pull the stock price context
 
+Use the bundled helper script:
+
+```bash
+python3 ~/.claude/skills/earnings-recap-portal/scripts/fetch_price.py --ticker {TICKER}
+```
+
+The script prints: last close, pre-market or AH print (if present),
+52w high/low, market cap, and a suggested hero framing line.
+
+Add `--json` to get machine-readable output if you need to programmatically
+extract the numbers.
+
+**Manual fallback:**
+
 ```python
-import json, urllib.request, datetime
+import json, urllib.request
 req = urllib.request.Request(
     f"https://query1.finance.yahoo.com/v8/finance/chart/{TICKER}?range=2d&interval=5m&includePrePost=true",
-    headers={"User-Agent": "Mozilla/5.0"},
+    headers={"User-Agent": "Mozilla/5.0 (LevinCapitalResearch research@levincap.com)"},
 )
 d = json.load(urllib.request.urlopen(req, timeout=10))
-r = d["chart"]["result"][0]
-m = r["meta"]
-# Use: last price, 52w high/low, and the most recent pre-market / AH print
+m = d["chart"]["result"][0]["meta"]
+# Fields: regularMarketPrice, preMarketPrice, postMarketPrice,
+#         fiftyTwoWeekHigh, fiftyTwoWeekLow, marketCap, marketState
 ```
 
 Frame the reaction concisely in the hero (e.g. "pre-market -3%", "AH +2%",
