@@ -1,10 +1,10 @@
 {
   "name": "lcs-skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "LCS research desk skills for Claude Code — earnings recap portal, Opus morning note generator, Ratlinks magazine composer.",
   "author": {
-    "name": "Evan Ratner",
-    "email": "evan.ratner@gmail.com",
+    "name": "Levin Capital Strategies Research",
+    "email": "research@levincap.com",
     "url": "https://github.com/eratner15"
   },
   "homepage": "https://github.com/eratner15/lcs-skills",
