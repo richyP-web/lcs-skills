@@ -6,13 +6,16 @@ description: Build an Opus-authored post-earnings recap page and deploy it to re
 # Earnings Recap Portal
 
 Generates and deploys an LCS-branded post-earnings recap page at
-`research.levincap.com/{ticker}/earnings-recap`. The reference
-implementations are:
+`research.levincap.com/{ticker}/earnings-recap`. The canonical template is:
 
-- `src/pages/bsx-earnings-recap.ts` (BSX Q1 2026, April 22, 2026)
+- `src/pages/hon-earnings-recap.ts` (HON Q1 2026, April 23, 2026) — **clone this one**
+
+Prior reference implementations (refer for specific patterns only, not as the clone source):
+
 - `src/pages/tsla-earnings-recap.ts` (TSLA Q1 2026, April 23, 2026)
+- `src/pages/bsx-earnings-recap.ts` (BSX Q1 2026, April 22, 2026)
 
-Keep the visual system consistent with those two pages — same hero, same
+Keep the visual system consistent with those pages — same hero, same
 metric ribbon, same `.take` / `.decision-box` / `.quote-grid` /
 `.scenario-grid` components.
 
@@ -270,6 +273,17 @@ cd /home/eratner/lcs-portfolio-intel && \
 Wrangler will print a `Current Version ID`. Proceed only if you see it.
 
 ### 8. Verify
+
+Use the bundled helper script — it runs all three checks and retries on non-200:
+
+```bash
+python3 ~/.claude/skills/earnings-recap-portal/scripts/verify_page.py --ticker {ticker}
+```
+
+The script checks: HTTP 200, `<title>` contains the ticker, and metric tiles
+are present. It prints PASS/FAIL for each and exits non-zero if any fail.
+
+**Manual fallback (if the script is unavailable):**
 
 ```bash
 # 1. HTTP 200
